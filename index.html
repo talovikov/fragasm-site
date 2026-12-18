@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ru" data-mode="app" data-cta="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шортсы из CS2-стрима соберёт ИИ — fragasm</title>
+<meta name="description" content="ИИ находит клатчи, эйсы и реакции в записи твоего CS2-стрима и собирает вертикальные ролики 9:16 с субтитрами, киллфидом и твоим брендом.">
+<meta name="theme-color" content="#0e1014">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Шортсы из твоего CS2-стрима соберёт ИИ">
+<meta property="og:description" content="ИИ находит клатчи, эйсы и реакции, ставит геймплей и вебку в 9:16, добавляет субтитры, киллфид и твой бренд.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1014'/%3E%3Cpath d='M16 4v9M16 19v9M4 16h9M19 16h9' stroke='%23ffd400' stroke-width='3'/%3E%3C/svg%3E">
+<script>
+// ── Настройки: всё, что нужно поменять перед публикацией ────────────────
+const CONFIG = {
+  appUrl: '', // адрес приложения: в него ведут все кнопки. Пока он пуст и ник ниже не указан, кнопок на странице нет
+  appLabel: 'Открыть приложение', // надпись на кнопке; если адрес ведёт на установщик — например «Скачать приложение»
+  telegram: '', // запасной путь, пока у приложения нет адреса: с ником здесь вместо кнопки появляется заявка в этот чат
+  metrikaId: 0, // номер счётчика Яндекс Метрики; 0 — счётчик выключен
+};
+// Кнопки ведут в приложение (app). Заявка в чат (tg) включается, только если адреса приложения нет, а ник указан.
+// Пока не указано ни то ни другое, кнопок на странице нет (cta = off).
+document.documentElement.dataset.mode = !CONFIG.appUrl && CONFIG.telegram ? 'tg' : 'app';
+document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' : 'off';
+</script>
+<style>
+  /* Typefaces are served from this folder, so the page asks no other site for them. Licences: fonts/OFL-*.txt */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(fonts/inter-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500 700; font-display: swap; src: url(fonts/jetbrains-mono-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500 700; font-display: swap; src: url(fonts/jetbrains-mono-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Sofia Sans Extra Condensed"; font-style: italic; font-weight: 900; font-display: swap; src: url(fonts/sofia-sans-extra-condensed-italic-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Sofia Sans Extra Condensed"; font-style: italic; font-weight: 900; font-display: swap; src: url(fonts/sofia-sans-extra-condensed-italic-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Sofia Sans Extra Condensed"; font-style: normal; font-weight: 900; font-display: swap; src: url(fonts/sofia-sans-extra-condensed-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Sofia Sans Extra Condensed"; font-style: normal; font-weight: 900; font-display: swap; src: url(fonts/sofia-sans-extra-condensed-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  /* The palette and the caption and kill feed styling are the product's own: the editor's colours and the Short's components. */
+  :root {
+    --bg: #0e1014; --panel: #161920; --raised: #1d212a; --line: #2a2f3a;
+    --text: #e7e9ee; --soft: #c3c9d4; --muted: #98a1b0;
+    --accent: #ffd400; --accent-ink: #1a1500; --kill: #e5484d;
+    --display: "Sofia Sans Extra Condensed", "Arial Narrow", Impact, sans-serif;
+    --body: Inter, "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --cut: 16px;
+    --loop: 7600ms;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 620px at 88% -6%, rgba(255, 212, 0, 0.12), transparent 62%),
+      radial-gradient(720px 520px at -12% 44%, rgba(76, 194, 255, 0.05), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px) 0 0 / 100% 72px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px) 0 0 / 72px 100%;
+  }
+  a { color: inherit; }
+  .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+  [data-mode="app"] [data-only="tg"], [data-mode="tg"] [data-only="app"] { display: none !important; }
+  [data-cta="off"] [data-cta-block] { display: none !important; }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: italic 900 30px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+  .logo svg { width: 22px; height: 22px; color: var(--accent); }
+  .ghost { font: 500 12.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; padding: 12px 14px; border: 1px solid var(--line); transition: color 0.15s, border-color 0.15s; }
+  .ghost:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(20px, 3.5vw, 48px) 0 clamp(56px, 8vw, 104px); }
+  .eyebrow, .kicker { font: 500 12.5px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; margin: 0; }
+  .eyebrow { color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--accent); }
+  h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; }
+  h1 { font-size: clamp(52px, 6.4vw, 92px); line-height: 0.9; letter-spacing: -0.005em; margin: 18px 0 22px; text-wrap: balance; }
+  h1 em, h2 em { font-style: italic; color: var(--accent); }
+  .lead { font-size: clamp(17px, 1.5vw, 19px); color: var(--soft); max-width: 33em; margin: 0 0 28px; }
+
+  /* A panel with one cut corner: the outer shape is the border, the inner one the fill. */
+  .card { position: relative; isolation: isolate; background: var(--line); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+  .card::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--panel); clip-path: polygon(0 0, calc(100% - var(--cut) + 0.59px) 0, 100% calc(var(--cut) - 0.59px), 100% 100%, 0 100%); }
+
+  /* Forms and buttons */
+  .lead-form { padding: 22px 22px 20px; max-width: 640px; }
+  .offer { font: 700 12.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row.go { align-items: center; gap: 20px; }
+  .row.go .hint { margin: 0; }
+  .fld { display: block; flex: 1; min-width: 0; }
+  .fld > span { display: block; font: 500 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .fld > span small { font-size: inherit; opacity: 0.7; }
+  input, textarea { display: block; width: 100%; background: #0a0c0f; border: 1px solid var(--line); border-radius: 0; color: var(--text); font: 500 16px/1.3 var(--body); padding: 15px 16px; outline: none; transition: border-color 0.15s; }
+  textarea { resize: vertical; min-height: 84px; }
+  input::placeholder, textarea::placeholder { color: #5d6675; }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  .btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 0; cursor: pointer; flex: none; height: 52px; padding: 0 28px; background: var(--accent); color: var(--accent-ink); font: 900 23px/1 var(--display); letter-spacing: 0.03em; text-transform: uppercase; text-decoration: none; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); transition: transform 0.12s, filter 0.12s; }
+  .btn.big { height: 64px; padding: 0 38px; font-size: 29px; }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active { transform: none; }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+  .hint { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 12px 0 0; }
+  .err { font-size: 13.5px; color: #ff8d8d; margin: 10px 0 0; }
+  .err:empty { display: none; }
+  .done { display: none; }
+  .is-done .fields { display: none; }
+  .is-done .done { display: block; }
+  .done strong { display: block; font: 900 32px/1 var(--display); text-transform: uppercase; margin-bottom: 8px; }
+  .done p { margin: 0; font-size: 15px; color: var(--soft); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .link-btn { appearance: none; background: none; border: 1px solid currentColor; border-radius: 0; color: inherit; cursor: pointer; font: 500 12.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; padding: 12px 14px; }
+  .link-btn:hover { color: var(--accent); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 0; list-style: none; font: 500 12.5px/1.3 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+  .facts li::before { content: "+ "; color: var(--accent); }
+
+  /* The phone: a drawn scheme of a finished Short, not footage. Sizes inside follow the frame width. */
+  .stage { position: relative; display: grid; justify-items: center; align-content: center; gap: 22px; }
+  .stage::before { content: "9:16"; position: absolute; z-index: -1; right: -8%; top: 46%; transform: translateY(-50%); font: 900 clamp(220px, 30vw, 420px)/0.8 var(--display); letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.07); white-space: nowrap; pointer-events: none; }
+  .phone { margin: 0; width: min(330px, 74vw); aspect-ratio: 9 / 16; padding: 9px; border-radius: 34px; background: #050608; border: 1px solid #2c323d; box-shadow: 0 50px 120px -20px rgba(0, 0, 0, 0.75), 0 0 90px rgba(255, 212, 0, 0.07); transform: rotate(2.2deg); }
+  .short { position: relative; height: 100%; border-radius: 26px; overflow: hidden; background: #000; display: grid; grid-template-rows: 61% 39%; container-type: inline-size; }
+  .gp { position: relative; overflow: hidden; }
+  .scene { position: absolute; inset: 0; background: radial-gradient(60% 46% at 50% 44%, rgba(255, 236, 170, 0.18), transparent 70%), linear-gradient(180deg, #2f3d4c 0%, #232e3a 55%, #3b362c 55%, #1c1914 100%); }
+  .scene i { position: absolute; display: block; }
+  .scene .wall { left: 0; top: 14%; width: 24%; height: 58%; background: linear-gradient(90deg, #0f141a, #1b242e); }
+  .scene .door { left: 43%; top: 27%; width: 15%; height: 28%; background: linear-gradient(180deg, #f4e3ac, #c9a55a); opacity: 0.55; filter: blur(0.6cqw); }
+  .scene .crate { right: 7%; bottom: 20%; width: 27%; height: 25%; background: #4c4435; box-shadow: inset 0 0 0 0.9cqw #322c22, inset 0 0 0 1.4cqw #5a503e; }
+  .scene .crate.far { right: auto; left: 27%; bottom: 40%; width: 12%; height: 10%; background: #3c3629; box-shadow: inset 0 0 0 0.5cqw #2a251c; }
+  .flash { position: absolute; inset: 0; background: radial-gradient(40% 30% at 50% 50%, rgba(255, 240, 190, 0.9), transparent 70%); opacity: 0; }
+  .xhair { position: absolute; left: 50%; top: 50%; width: 7.4cqw; height: 7.4cqw; transform: translate(-50%, -50%); background: linear-gradient(#5bff7a, #5bff7a) 50% 0 / 0.7cqw 2.5cqw no-repeat, linear-gradient(#5bff7a, #5bff7a) 50% 100% / 0.7cqw 2.5cqw no-repeat, linear-gradient(#5bff7a, #5bff7a) 0 50% / 2.5cqw 0.7cqw no-repeat, linear-gradient(#5bff7a, #5bff7a) 100% 50% / 2.5cqw 0.7cqw no-repeat; }
+  .brandchip { position: absolute; left: 3.4cqw; top: 3.4cqw; font: 700 2.9cqw/1 var(--mono); letter-spacing: 0.04em; color: var(--accent); border: 0.5cqw dashed rgba(255, 212, 0, 0.75); padding: 1.7cqw 2.1cqw; background: rgba(8, 10, 13, 0.55); }
+  .feed { position: absolute; top: 3.4cqw; right: 3.4cqw; margin: 0; padding: 0; list-style: none; display: grid; gap: 1.4cqw; justify-items: end; }
+  .feed li { display: flex; align-items: center; gap: 1.8cqw; padding: 1.5cqw 2.2cqw; background: rgba(8, 10, 13, 0.84); border: 0.8cqw solid var(--kill); border-radius: 1.4cqw; font: 800 3.5cqw/1 var(--body); color: #fff; opacity: 0; transform: translateX(6cqw); transition: opacity 0.22s, transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+  .feed li.in { opacity: 1; transform: none; }
+  .feed b { font-weight: 800; color: var(--accent); }
+  .feed i { font-style: normal; font-size: 2.8cqw; letter-spacing: 0.06em; text-transform: uppercase; color: #c9ced8; }
+  .feed u { text-decoration: none; font-size: 2.5cqw; font-weight: 900; padding: 0.5cqw 1.3cqw; border-radius: 0.7cqw; background: var(--kill); }
+  .hud { position: absolute; left: 4cqw; right: 4cqw; bottom: 8.5cqw; display: flex; justify-content: space-between; font: 700 4cqw/1 var(--mono); color: #fff; text-shadow: 0 0.3cqw 0.6cqw #000; }
+  .hud span:first-child { color: #ff9b9b; }
+  .cap { position: absolute; left: 4cqw; right: 4cqw; top: 61%; z-index: 3; transform: translateY(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3.6cqw; font: 900 10.2cqw/1.08 var(--body); text-transform: uppercase; color: #fff; text-shadow: 0.9cqw 0 #000, -0.9cqw 0 #000, 0 0.9cqw #000, 0 -0.9cqw #000, 0.65cqw 0.65cqw #000, -0.65cqw 0.65cqw #000, 0.65cqw -0.65cqw #000, -0.65cqw -0.65cqw #000, 0 1.6cqw 2.4cqw rgba(0, 0, 0, 0.6); }
+  .cap span { display: inline-block; transition: transform 0.12s, color 0.12s; }
+  .cap span.on { color: var(--accent); transform: scale(1.08); }
+  .cam { position: relative; overflow: hidden; background: radial-gradient(85% 95% at 50% 18%, #3d2c4e, #16111e 76%); border-top: 0.6cqw solid #000; }
+  .sil { position: absolute; left: 50%; bottom: -7%; width: 60%; aspect-ratio: 1; transform: translateX(-50%); }
+  .sil .body { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; border-radius: 46% 46% 0 0 / 74% 74% 0 0; background: #403152; }
+  .sil .head { position: absolute; left: 50%; top: 6%; width: 40%; aspect-ratio: 1; border-radius: 50%; background: #54426a; transform: translateX(-50%); }
+  .sil .band { position: absolute; left: 50%; top: 0; width: 50%; aspect-ratio: 1; border: 1.7cqw solid #7b6893; border-bottom-color: transparent; border-radius: 50%; transform: translateX(-50%); }
+  .sil .cup { position: absolute; top: 19%; width: 9%; height: 22%; border-radius: 1.4cqw; background: #8b78a3; }
+  .sil .cup.l { left: 23%; }
+  .sil .cup.r { right: 23%; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 1.3cqw; background: rgba(255, 255, 255, 0.16); }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .short.run .bar i { animation: prog var(--loop) linear both; }
+  .short.kick .scene { animation: kick 0.38s ease-out; }
+  .short.kick .flash { animation: flash 0.32s ease-out; }
+  @keyframes prog { to { width: 100%; } }
+  @keyframes kick { 18% { transform: scale(1.04) translateY(-1%); } }
+  @keyframes flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+  .scheme { font: 500 11.5px/1.5 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); text-align: center; margin: 0; max-width: 30em; }
+  /* The drawing is sized in container units; a browser without them gets the page without it. */
+  @supports not (container-type: inline-size) { .stage { display: none; } .hero { grid-template-columns: 1fr; } }
+
+  /* Sections */
+  section { padding: clamp(48px, 6.4vw, 88px) 0; }
+  .kicker { color: var(--accent); margin-bottom: 14px; }
+  h2 { font-size: clamp(42px, 5.6vw, 76px); line-height: 0.92; margin: 0 0 clamp(28px, 4vw, 48px); text-wrap: balance; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .feat { padding: 24px 22px 28px; }
+  .feat .n { display: flex; justify-content: space-between; align-items: flex-start; font: 700 13px/1 var(--mono); letter-spacing: 0.1em; color: var(--accent); }
+  .feat svg { width: 36px; height: 36px; }
+  .feat h3 { font-size: 31px; line-height: 1; letter-spacing: 0.01em; margin: 30px 0 10px; }
+  .feat p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 44px); margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { border-top: 1px solid var(--line); padding-top: 20px; counter-increment: s; }
+  .steps li::before { content: "0" counter(s); display: block; font: 900 clamp(84px, 9vw, 128px)/0.8 var(--display); color: transparent; -webkit-text-stroke: 1.5px var(--accent); margin-bottom: 20px; }
+  .steps h3 { font-size: 33px; line-height: 1; margin: 0 0 10px; }
+  .steps p { margin: 0; font-size: 15.5px; color: var(--muted); }
+  .path { display: inline; font: 500 13px/1.9 var(--mono); color: var(--text); background: var(--raised); padding: 3px 7px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .faq { max-width: 820px; }
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font: 900 27px/1.1 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; flex: none; font: 500 24px/1 var(--mono); color: var(--accent); transition: transform 0.2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  summary:hover { color: var(--accent); }
+  details p { margin: 0 0 22px; color: var(--soft); max-width: 40em; }
+
+  /* Closing block */
+  .cta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(28px, 5vw, 64px); background: var(--accent); color: var(--accent-ink); clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+  .cta h2 { margin: 0 0 14px; }
+  .cta .sub { margin: 0; font-weight: 500; color: #3d3200; max-width: 26em; }
+  .cta form .fields { display: grid; gap: 12px; }
+  .cta .fld > span { color: #4d4000; }
+  .cta input, .cta textarea { border-color: transparent; background: #0e1014; }
+  .cta input:focus, .cta textarea:focus { border-color: #fff; }
+  .cta .btn { background: #0e1014; color: var(--accent); justify-self: start; }
+  .cta .go { display: flex; justify-content: flex-end; }
+  .cta .hint, .cta .done p { color: #4d4000; }
+  .cta .err { color: #8a1010; font-weight: 600; }
+  .cta .link-btn:hover { color: #000; background: rgba(0, 0, 0, 0.08); }
+  footer { display: grid; gap: 8px; padding: 36px 0 56px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  footer .logo { font-size: 24px; color: var(--text); margin-bottom: 6px; }
+  footer p { margin: 0; max-width: 60em; }
+
+  /* Entrance */
+  .a { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; }
+    .stage::before { right: 50%; transform: translate(50%, -50%); }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .cta { grid-template-columns: 1fr; }
+    .cta .go { justify-content: flex-start; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .logo { font-size: 26px; }
+    .ghost { padding: 10px 11px; font-size: 11.5px; }
+    .row, .row.go { flex-direction: column; align-items: stretch; gap: 12px; }
+    .btn { width: 100%; }
+    .btn.big { height: auto; min-height: 60px; padding: 10px 16px; font-size: 26px; white-space: normal; text-align: center; }
+    .grid4, .steps { grid-template-columns: 1fr; }
+    .steps { gap: 36px; }
+    summary { font-size: 24px; }
+  }
+  @media (max-width: 360px) { .btn.big { font-size: 23px; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="wrap top">
+  <a class="logo" href="#top" aria-label="fragasm">
+    <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 1v7M11 14v7M1 11h7M14 11h7"/></svg>
+    fragasm
+  </a>
+  <a class="ghost" data-only="app" data-app data-cta-block href="#send">Открыть приложение</a>
+  <a class="ghost" data-only="tg" data-tg href="#send">Написать в Telegram</a>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow a" style="--d: 0.05s">ИИ-редактор хайлайтов · CS2</p>
+      <h1 class="a" style="--d: 0.12s">Шортсы из&nbsp;твоего CS2&#8209;стрима <em>соберёт&nbsp;ИИ</em></h1>
+      <p class="lead a" style="--d: 0.2s">Сам находит клатчи, эйсы и реакции, ставит геймплей и вебку в 9:16, добавляет субтитры, киллфид и твой бренд. Ролики готовы для Shorts, TikTok и VK Клипов.</p>
+
+      <!-- Режим «приложение»: одна кнопка -->
+      <div class="card lead-form a" style="--d: 0.28s" data-only="app" data-cta-block>
+        <p class="offer">Первым стримерам — до 3 роликов бесплатно</p>
+        <div class="row go">
+          <a class="btn big" data-app href="#send">Открыть приложение</a>
+          <p class="hint">Нужна только запись стрима.<br>Демо матча — по желанию.</p>
+        </div>
+      </div>
+
+      <!-- Режим «заявка»: ссылка на стрим уходит в чат -->
+      <form class="card lead-form a" style="--d: 0.28s" data-only="tg" data-lead novalidate>
+        <div class="fields">
+          <p class="offer">Первым стримерам — до 3 роликов бесплатно</p>
+          <div class="row">
+            <label class="fld">
+              <span>Ссылка на запись стрима</span>
+              <input name="stream" type="url" inputmode="url" autocomplete="off" placeholder="youtube.com/… или twitch.tv/videos/…">
+            </label>
+            <button class="btn" type="submit">Получить ролики</button>
+          </div>
+          <p class="err" role="alert"></p>
+          <p class="hint">Откроется Telegram с готовым сообщением — останется нажать «Отправить».</p>
+        </div>
+        <div class="done" aria-live="polite">
+          <strong>Открываем Telegram</strong>
+          <p>Сообщение уже набрано — нажми «Отправить». Ответим там же.</p>
+          <div class="acts">
+            <a class="link-btn" data-open target="_blank" rel="noopener" href="#">Открыть ещё раз</a>
+            <button class="link-btn" data-copy type="button">Скопировать текст</button>
+          </div>
+        </div>
+      </form>
+
+      <ul class="facts a" style="--d: 0.36s">
+        <li>MP4 1080×1920</li>
+        <li>Правки — текстом</li>
+        <li>Без тебя ничего не публикуем</li>
+      </ul>
+    </div>
+
+    <div class="stage a" style="--d: 0.3s">
+      <figure class="phone">
+        <div class="short" id="short">
+          <div class="gp">
+            <div class="scene"><i class="wall"></i><i class="door"></i><i class="crate far"></i><i class="crate"></i></div>
+            <div class="flash"></div>
+            <div class="xhair"></div>
+            <div class="brandchip">@твой_канал</div>
+            <ul class="feed" aria-hidden="true">
+              <li><b>ты</b><i>AK-47</i><u>HS</u><span>krot</span></li>
+              <li><b>ты</b><i>AK-47</i><span>vertex</span></li>
+              <li><b>ты</b><i>USP-S</i><u>HS</u><span>mango</span></li>
+            </ul>
+            <div class="hud" aria-hidden="true"><span>HP 29</span><span>12 / 90</span></div>
+          </div>
+          <div class="cap" id="cap" aria-hidden="true"><span>Один</span> <span>в</span> <span class="on">троих</span></div>
+          <div class="cam"><div class="sil"><i class="body"></i><i class="head"></i><i class="band"></i><i class="cup l"></i><i class="cup r"></i></div></div>
+          <div class="bar"><i></i></div>
+        </div>
+      </figure>
+      <p class="scheme">Схема ролика: геймплей сверху, вебка снизу, киллфид, субтитры и ник канала</p>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <p class="kicker">01 / Что внутри ролика</p>
+    <h2>Что делает <em>ИИ</em></h2>
+    <div class="grid4">
+      <article class="card feat">
+        <div class="n">01 <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="18" r="9"/><path d="M18 3v8M18 25v8M3 18h8M25 18h8"/></svg></div>
+        <h3>Находит моменты</h3>
+        <p>Клатчи и эйсы — по демо матча: ИИ видит каждый килл и ставит лучшие розыгрыши первыми.</p>
+      </article>
+      <article class="card feat">
+        <div class="n">02 <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="3" width="16" height="30"/><path d="M10 21h16"/></svg></div>
+        <h3>Собирает кадр 9:16</h3>
+        <p>Геймплей и вебка в одном вертикальном кадре. Стримишь без камеры — геймплей займёт весь экран.</p>
+      </article>
+      <article class="card feat">
+        <div class="n">03 <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="9" width="28" height="18"/><path d="M9 16h7M20 16h7M9 21h12"/></svg></div>
+        <h3>Субтитры, киллфид, бренд</h3>
+        <p>Субтитры по твоей речи, киллфид с твоими фрагами, ник канала и твои цвета.</p>
+      </article>
+      <article class="card feat">
+        <div class="n">04 <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h26v17H17l-7 6v-6H5z"/><path d="M11 13h14M11 18h9"/></svg></div>
+        <h3>Правит по словам</h3>
+        <p>Не понравилась деталь — напиши словами: «убери первые две секунды», «субтитры крупнее». Получишь исправленный ролик.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <p class="kicker">02 / Три шага</p>
+    <h2>Как это <em>работает</em></h2>
+    <ol class="steps" data-only="app">
+      <li>
+        <h3>Добавляешь запись</h3>
+        <p>Запись своего CS2-стрима, с вебкой или без.</p>
+      </li>
+      <li>
+        <h3>Добавляешь демо матча</h3>
+        <p>По демо ИИ находит твои лучшие розыгрыши. Где взять файл: <span class="path">CS2 → «Смотреть» → «Ваши матчи» → «Скачать»</span></p>
+      </li>
+      <li>
+        <h3>Забираешь ролики</h3>
+        <p>Вертикальные MP4 1080×1920. Правки пишешь словами прямо в приложении.</p>
+      </li>
+    </ol>
+    <ol class="steps" data-only="tg">
+      <li>
+        <h3>Скидываешь ссылку</h3>
+        <p>Подойдёт запись стрима на YouTube или Twitch.</p>
+      </li>
+      <li>
+        <h3>Называешь ник и матчи</h3>
+        <p>Ник в игре и ссылки на матчи FACEIT. Для Premier и ММ — файлы демо: <span class="path">CS2 → «Смотреть» → «Ваши матчи» → «Скачать»</span></p>
+      </li>
+      <li>
+        <h3>Получаешь до трёх роликов</h3>
+        <p>Вертикальные MP4 1080×1920. Правки принимаем текстом в ответ на ролик.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <p class="kicker">03 / Вопросы</p>
+    <h2>Коротко о <em>главном</em></h2>
+    <div class="faq">
+      <details open>
+        <summary>Сколько это стоит?</summary>
+        <p>Первым стримерам бесплатно: до трёх роликов с одного стрима.</p>
+      </details>
+      <details data-only="app">
+        <summary>А если демо нет?</summary>
+        <p>Ролик можно собрать и без демо: момент на записи выбираешь сам. С демо ИИ находит и расставляет моменты за тебя.</p>
+      </details>
+      <details data-only="tg">
+        <summary>А если демо нет?</summary>
+        <p>Сделаем и без него. Просто моменты найдём по звуку и реакции, а не по событиям матча.</p>
+      </details>
+      <details data-only="app">
+        <summary>Что понадобится, кроме записи?</summary>
+        <p>По желанию — демо матча, ник канала и два цвета для оформления.</p>
+      </details>
+      <details data-only="tg">
+        <summary>Что прислать, кроме ссылки?</summary>
+        <p>Ник в игре и матчи FACEIT или файлы демо. Если помнишь пару лучших моментов — напиши примерное время. Есть ник канала и свои цвета — оформим ролик в них.</p>
+      </details>
+      <details>
+        <summary>Что будет с моей записью?</summary>
+        <p>Запись проходит через сервисы распознавания речи и ИИ. Без тебя ничего не публикуем.</p>
+      </details>
+      <details>
+        <summary>Какие игры поддерживаются?</summary>
+        <p>Пока только CS2.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap" id="send" data-cta-block>
+    <div class="cta" data-only="app">
+      <div>
+        <h2>Собери шортсы из своего стрима</h2>
+        <p class="sub">Нужна только запись стрима. Демо матча — по желанию.</p>
+      </div>
+      <div class="go"><a class="btn big" data-app href="#top">Открыть приложение</a></div>
+    </div>
+
+    <div class="cta" data-only="tg">
+      <div>
+        <h2>Скинь стрим — пришлём ролики</h2>
+        <p class="sub">Достаточно ссылки на запись. Ник и матчи можно указать сразу или потом в переписке.</p>
+      </div>
+      <form data-lead novalidate>
+        <div class="fields">
+          <label class="fld">
+            <span>Ссылка на запись стрима</span>
+            <input name="stream" type="url" inputmode="url" autocomplete="off" placeholder="youtube.com/… или twitch.tv/videos/…">
+          </label>
+          <label class="fld">
+            <span>Ник в игре <small>— если знаешь сразу</small></span>
+            <input name="nick" type="text" autocomplete="off" placeholder="как в этих матчах">
+          </label>
+          <label class="fld">
+            <span>Матчи FACEIT или лучшие моменты <small>— по желанию</small></span>
+            <textarea name="extra" rows="2" placeholder="ссылки на матчи, примерное время моментов"></textarea>
+          </label>
+          <p class="err" role="alert"></p>
+          <button class="btn" type="submit">Отправить в Telegram</button>
+          <p class="hint">Откроется Telegram с готовым сообщением — останется нажать «Отправить».</p>
+        </div>
+        <div class="done" aria-live="polite">
+          <strong>Открываем Telegram</strong>
+          <p>Сообщение уже набрано — нажми «Отправить». Ответим там же.</p>
+          <div class="acts">
+            <a class="link-btn" data-open target="_blank" rel="noopener" href="#">Открыть ещё раз</a>
+            <button class="link-btn" data-copy type="button">Скопировать текст</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="logo" href="#top">fragasm</a>
+  <p>ИИ-редактор хайлайтов для CS2-стримеров.</p>
+  <p>Названия игр и сервисов — товарные знаки их правообладателей, fragasm с ними не связан. <span data-metrika hidden>Сайт считает посещения с помощью Яндекс Метрики.</span></p>
+</footer>
+
+<script>
+// Яндекс Метрика. Цели: app_open — переход в приложение, lead — заявка из формы, tg_click — переход в чат по ссылке.
+if (CONFIG.metrikaId) {
+  (function (m, e, t, r, i, k, a) {
+    m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+    m[i].l = 1 * new Date();
+    k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+  })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+  ym(CONFIG.metrikaId, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+  document.querySelector('[data-metrika]').hidden = false;
+}
+function goal(name, then) {
+  try { if (CONFIG.metrikaId && window.ym) ym(CONFIG.metrikaId, 'reachGoal', name, {}, then); } catch (e) { /* the counter is optional */ }
+}
+
+// Откуда пришёл человек: метки из ссылки объявления едут дальше — в адрес приложения или в текст заявки.
+const query = new URLSearchParams(location.search);
+const TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
+const source = ['utm_source', 'utm_campaign', 'utm_content', 'utm_term'].map((k) => query.get(k)).filter(Boolean).join(' / ') || (query.has('yclid') ? 'Яндекс Директ' : '');
+
+// ── Режим «приложение» ──────────────────────────────────────────────────
+if (CONFIG.appUrl) {
+  let href = '';
+  try {
+    const u = new URL(/^https?:\/\//i.test(CONFIG.appUrl) ? CONFIG.appUrl : 'https://' + CONFIG.appUrl);
+    TAGS.forEach((k) => { if (query.has(k) && !u.searchParams.has(k)) u.searchParams.set(k, query.get(k)); });
+    href = u.href;
+  } catch (e) { console.error('CONFIG.appUrl is not an address:', CONFIG.appUrl); }
+  document.querySelectorAll('a[data-app]').forEach((a) => {
+    if (href) a.href = href;
+    if (CONFIG.appLabel) a.textContent = CONFIG.appLabel;
+    a.addEventListener('click', (e) => {
+      const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+      if (!href || !CONFIG.metrikaId || !plain) return goal('app_open');
+      // Уходим со страницы после того, как счётчик принял цель, но не дольше 400 мс.
+      e.preventDefault();
+      let left = false;
+      const leave = () => { if (!left) { left = true; location.href = href; } };
+      goal('app_open', leave);
+      setTimeout(leave, 400);
+    });
+  });
+}
+
+// ── Режим «заявка»: собираем сообщение и открываем чат в Telegram. На сервер ничего не уходит ──
+const NICK = CONFIG.telegram.trim().replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, '');
+const tail = '(заявка с сайта' + (source ? ', ' + source : '') + ')';
+const chat = (text) => 'https://t.me/' + NICK + '?text=' + encodeURIComponent(text);
+
+function message(d) {
+  const lines = ['Привет! Хочу шортсы из своего CS2-стрима.', 'Стрим: ' + d.stream];
+  if (d.nick) lines.push('Ник в игре: ' + d.nick);
+  if (d.extra) lines.push('Матчи и моменты: ' + d.extra);
+  lines.push('', tail);
+  return lines.join('\n');
+}
+
+document.querySelectorAll('form[data-lead]').forEach((form) => {
+  const err = form.querySelector('.err');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const d = { stream: String(f.get('stream') || '').trim(), nick: String(f.get('nick') || '').trim(), extra: String(f.get('extra') || '').trim() };
+    if (!/^(https?:\/\/)?[^\s/]+\.[^\s/]{2,}\S*$/i.test(d.stream)) {
+      err.textContent = 'Вставь ссылку на запись стрима — с YouTube или Twitch.';
+      form.elements.stream.focus();
+      return;
+    }
+    if (!NICK) {
+      err.textContent = 'Заявки пока не принимаются: на странице не указан контакт.';
+      return;
+    }
+    err.textContent = '';
+    const text = message(d);
+    const url = chat(text);
+    goal('lead');
+    window.open(url, '_blank', 'noopener');
+    form.querySelector('[data-open]').href = url;
+    form.querySelector('[data-copy]').onclick = async (ev) => {
+      const button = ev.currentTarget;
+      try { await navigator.clipboard.writeText(text); button.textContent = 'Скопировано'; } catch (x) { window.prompt('Скопируй текст заявки:', text); }
+    };
+    form.classList.add('is-done');
+  });
+});
+
+// Прямая ссылка в чат. Без контакта она ведёт к форме.
+document.querySelectorAll('a[data-tg]').forEach((a) => {
+  if (!NICK) return;
+  a.href = chat('Привет! Хочу шортсы из своего CS2-стрима.\n\n' + tail);
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.addEventListener('click', () => goal('tg_click'));
+});
+
+// Схема ролика в телефоне: три фрага подряд, субтитры подсвечивают слово, как в готовом ролике.
+(() => {
+  const short = document.getElementById('short');
+  const cap = document.getElementById('cap');
+  const feed = [...short.querySelectorAll('.feed li')];
+  const say = (words, on) => { cap.innerHTML = words.map((w, i) => '<span' + (i === on ? ' class="on"' : '') + '>' + w + '</span>').join(' '); };
+  const kill = (i) => {
+    feed[i].classList.add('in');
+    short.classList.remove('kick');
+    void short.offsetWidth; // restart the kick
+    short.classList.add('kick');
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    feed.forEach((li) => li.classList.add('in'));
+    return;
+  }
+  const steps = [
+    [0, () => say(['Один', 'в', 'троих'], 0)], [380, () => say(['Один', 'в', 'троих'], 1)], [700, () => say(['Один', 'в', 'троих'], 2)],
+    [1500, () => kill(0)], [1620, () => say(['Минус', 'один'], 0)], [2000, () => say(['Минус', 'один'], 1)],
+    [2900, () => kill(1)], [3020, () => say(['Минус', 'два'], 0)], [3400, () => say(['Минус', 'два'], 1)],
+    [4300, () => kill(2)], [4420, () => say(['Да', 'ладно!'], 0)], [4800, () => say(['Да', 'ладно!'], 1)],
+    [7100, () => feed.forEach((li) => li.classList.remove('in'))],
+  ];
+  const loop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--loop'), 10) || 7600;
+  const play = () => {
+    short.classList.remove('run');
+    void short.offsetWidth; // restart the progress bar
+    short.classList.add('run');
+    steps.forEach(([t, fn]) => setTimeout(fn, t));
+    setTimeout(play, loop);
+  };
+  play();
+})();
+</script>
+</body>
+</html>
