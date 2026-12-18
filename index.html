@@ -1,27 +1,24 @@
 <!doctype html>
-<html lang="ru" data-mode="app" data-cta="off">
+<html lang="ru" data-cta="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Шортсы из CS2-стрима соберёт ИИ — fragasm</title>
-<meta name="description" content="ИИ находит клатчи, эйсы и реакции в записи твоего CS2-стрима и собирает вертикальные ролики 9:16 с субтитрами, киллфидом и твоим брендом.">
+<meta name="description" content="Приложение для компьютера: ИИ находит клатчи и эйсы в записи твоего CS2-стрима и собирает вертикальные ролики 9:16 с субтитрами, киллфидом и твоим брендом. Запись остаётся у тебя.">
 <meta name="theme-color" content="#0e1014">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Шортсы из твоего CS2-стрима соберёт ИИ">
-<meta property="og:description" content="ИИ находит клатчи, эйсы и реакции, ставит геймплей и вебку в 9:16, добавляет субтитры, киллфид и твой бренд.">
+<meta property="og:description" content="Приложение для компьютера: ИИ находит клатчи и эйсы, ставит геймплей и вебку в 9:16, добавляет субтитры, киллфид и твой бренд.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1014'/%3E%3Cpath d='M16 4v9M16 19v9M4 16h9M19 16h9' stroke='%23ffd400' stroke-width='3'/%3E%3C/svg%3E">
 <script>
 // ── Настройки: всё, что нужно поменять перед публикацией ────────────────
 const CONFIG = {
-  appUrl: '', // адрес приложения: в него ведут все кнопки. Пока он пуст и ник ниже не указан, кнопок на странице нет
-  appLabel: 'Открыть приложение', // надпись на кнопке; если адрес ведёт на установщик — например «Скачать приложение»
-  telegram: '', // запасной путь, пока у приложения нет адреса: с ником здесь вместо кнопки появляется заявка в этот чат
+  appUrl: '', // ссылка на установщик приложения: по ней ведут все кнопки. Пока она пуста, кнопок на странице нет
+  appLabel: 'Скачать приложение', // надпись на кнопках
+  appNote: '', // строка возле кнопки: система и размер файла, например «Windows 10 и 11 · 180 МБ»
   metrikaId: 0, // номер счётчика Яндекс Метрики; 0 — счётчик выключен
 };
-// Кнопки ведут в приложение (app). Заявка в чат (tg) включается, только если адреса приложения нет, а ник указан.
-// Пока не указано ни то ни другое, кнопок на странице нет (cta = off).
-document.documentElement.dataset.mode = !CONFIG.appUrl && CONFIG.telegram ? 'tg' : 'app';
-document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' : 'off';
+document.documentElement.dataset.cta = CONFIG.appUrl ? 'on' : 'off';
 </script>
 <style>
   /* Typefaces are served from this folder, so the page asks no other site for them. Licences: fonts/OFL-*.txt */
@@ -57,7 +54,6 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
   }
   a { color: inherit; }
   .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
-  [data-mode="app"] [data-only="tg"], [data-mode="tg"] [data-only="app"] { display: none !important; }
   [data-cta="off"] [data-cta-block] { display: none !important; }
 
   /* Header */
@@ -70,8 +66,8 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
   /* Hero */
   .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(20px, 3.5vw, 48px) 0 clamp(56px, 8vw, 104px); }
   .eyebrow, .kicker { font: 500 12.5px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; margin: 0; }
-  .eyebrow { color: var(--muted); display: flex; align-items: center; gap: 10px; }
-  .eyebrow::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--accent); }
+  .eyebrow { color: var(--muted); display: flex; align-items: flex-start; gap: 10px; }
+  .eyebrow::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 4px; background: var(--accent); }
   h1, h2, h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; }
   h1 { font-size: clamp(52px, 6.4vw, 92px); line-height: 0.9; letter-spacing: -0.005em; margin: 18px 0 22px; text-wrap: balance; }
   h1 em, h2 em { font-style: italic; color: var(--accent); }
@@ -81,35 +77,18 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
   .card { position: relative; isolation: isolate; background: var(--line); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .card::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--panel); clip-path: polygon(0 0, calc(100% - var(--cut) + 0.59px) 0, 100% calc(var(--cut) - 0.59px), 100% 100%, 0 100%); }
 
-  /* Forms and buttons */
-  .lead-form { padding: 22px 22px 20px; max-width: 640px; }
+  /* The download card and buttons */
+  .get { padding: 22px 22px 20px; max-width: 640px; }
   .offer { font: 700 12.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; }
-  .row { display: flex; gap: 10px; align-items: flex-end; }
-  .row.go { align-items: center; gap: 20px; }
-  .row.go .hint { margin: 0; }
-  .fld { display: block; flex: 1; min-width: 0; }
-  .fld > span { display: block; font: 500 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-  .fld > span small { font-size: inherit; opacity: 0.7; }
-  input, textarea { display: block; width: 100%; background: #0a0c0f; border: 1px solid var(--line); border-radius: 0; color: var(--text); font: 500 16px/1.3 var(--body); padding: 15px 16px; outline: none; transition: border-color 0.15s; }
-  textarea { resize: vertical; min-height: 84px; }
-  input::placeholder, textarea::placeholder { color: #5d6675; }
-  input:focus, textarea:focus { border-color: var(--accent); }
+  .row { display: flex; align-items: center; gap: 20px; }
+  .hint { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 0; }
+  [data-app-note] { display: block; font-weight: 600; color: var(--soft); }
+  [data-app-note][hidden] { display: none; }
   .btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 0; cursor: pointer; flex: none; height: 52px; padding: 0 28px; background: var(--accent); color: var(--accent-ink); font: 900 23px/1 var(--display); letter-spacing: 0.03em; text-transform: uppercase; text-decoration: none; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); transition: transform 0.12s, filter 0.12s; }
   .btn.big { height: 64px; padding: 0 38px; font-size: 29px; }
   .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
   .btn:active { transform: none; }
   .btn:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
-  .hint { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 12px 0 0; }
-  .err { font-size: 13.5px; color: #ff8d8d; margin: 10px 0 0; }
-  .err:empty { display: none; }
-  .done { display: none; }
-  .is-done .fields { display: none; }
-  .is-done .done { display: block; }
-  .done strong { display: block; font: 900 32px/1 var(--display); text-transform: uppercase; margin-bottom: 8px; }
-  .done p { margin: 0; font-size: 15px; color: var(--soft); }
-  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-  .link-btn { appearance: none; background: none; border: 1px solid currentColor; border-radius: 0; color: inherit; cursor: pointer; font: 500 12.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; padding: 12px 14px; }
-  .link-btn:hover { color: var(--accent); }
   .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 0; list-style: none; font: 500 12.5px/1.3 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
   .facts li::before { content: "+ "; color: var(--accent); }
 
@@ -189,15 +168,9 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
   .cta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(28px, 5vw, 64px); background: var(--accent); color: var(--accent-ink); clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
   .cta h2 { margin: 0 0 14px; }
   .cta .sub { margin: 0; font-weight: 500; color: #3d3200; max-width: 26em; }
-  .cta form .fields { display: grid; gap: 12px; }
-  .cta .fld > span { color: #4d4000; }
-  .cta input, .cta textarea { border-color: transparent; background: #0e1014; }
-  .cta input:focus, .cta textarea:focus { border-color: #fff; }
-  .cta .btn { background: #0e1014; color: var(--accent); justify-self: start; }
-  .cta .go { display: flex; justify-content: flex-end; }
-  .cta .hint, .cta .done p { color: #4d4000; }
-  .cta .err { color: #8a1010; font-weight: 600; }
-  .cta .link-btn:hover { color: #000; background: rgba(0, 0, 0, 0.08); }
+  .cta .btn { background: #0e1014; color: var(--accent); }
+  .cta .go { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .cta [data-app-note] { font-size: 13.5px; color: #4d4000; }
   footer { display: grid; gap: 8px; padding: 36px 0 56px; font-size: 13px; line-height: 1.5; color: var(--muted); }
   footer .logo { font-size: 24px; color: var(--text); margin-bottom: 6px; }
   footer p { margin: 0; max-width: 60em; }
@@ -211,13 +184,13 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
     .stage::before { right: 50%; transform: translate(50%, -50%); }
     .grid4 { grid-template-columns: repeat(2, 1fr); }
     .cta { grid-template-columns: 1fr; }
-    .cta .go { justify-content: flex-start; }
+    .cta .go { align-items: flex-start; }
   }
   @media (max-width: 640px) {
     body { font-size: 16px; }
     .logo { font-size: 26px; }
     .ghost { padding: 10px 11px; font-size: 11.5px; }
-    .row, .row.go { flex-direction: column; align-items: stretch; gap: 12px; }
+    .row { flex-direction: column; align-items: stretch; gap: 12px; }
     .btn { width: 100%; }
     .btn.big { height: auto; min-height: 60px; padding: 10px 16px; font-size: 26px; white-space: normal; text-align: center; }
     .grid4, .steps { grid-template-columns: 1fr; }
@@ -238,54 +211,29 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
     <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 1v7M11 14v7M1 11h7M14 11h7"/></svg>
     fragasm
   </a>
-  <a class="ghost" data-only="app" data-app data-cta-block href="#send">Открыть приложение</a>
-  <a class="ghost" data-only="tg" data-tg href="#send">Написать в Telegram</a>
+  <a class="ghost" data-app data-cta-block href="#send">Скачать приложение</a>
 </header>
 
 <main>
   <div class="wrap hero">
     <div>
-      <p class="eyebrow a" style="--d: 0.05s">ИИ-редактор хайлайтов · CS2</p>
+      <p class="eyebrow a" style="--d: 0.05s">ИИ-редактор хайлайтов&nbsp;· CS2&nbsp;· приложение для компьютера</p>
       <h1 class="a" style="--d: 0.12s">Шортсы из&nbsp;твоего CS2&#8209;стрима <em>соберёт&nbsp;ИИ</em></h1>
-      <p class="lead a" style="--d: 0.2s">Сам находит клатчи, эйсы и реакции, ставит геймплей и вебку в 9:16, добавляет субтитры, киллфид и твой бренд. Ролики готовы для Shorts, TikTok и VK Клипов.</p>
+      <p class="lead a" style="--d: 0.2s">Сам находит клатчи и эйсы, ставит геймплей и вебку в 9:16, добавляет субтитры, киллфид и твой бренд. Ролики готовы для Shorts, TikTok и VK Клипов.</p>
 
-      <!-- Режим «приложение»: одна кнопка -->
-      <div class="card lead-form a" style="--d: 0.28s" data-only="app" data-cta-block>
-        <p class="offer">Первым стримерам — до 3 роликов бесплатно</p>
-        <div class="row go">
-          <a class="btn big" data-app href="#send">Открыть приложение</a>
-          <p class="hint">Нужна только запись стрима.<br>Демо матча — по желанию.</p>
+      <!-- Кнопка скачивания: появляется, когда в настройках есть ссылка на установщик -->
+      <div class="card get a" style="--d: 0.28s" data-cta-block>
+        <p class="offer">Запись остаётся на твоём компьютере</p>
+        <div class="row">
+          <a class="btn big" data-app href="#send">Скачать приложение</a>
+          <p class="hint"><b data-app-note hidden></b>Нужна запись стрима файлом.<br>Демо матча — по желанию.</p>
         </div>
       </div>
-
-      <!-- Режим «заявка»: ссылка на стрим уходит в чат -->
-      <form class="card lead-form a" style="--d: 0.28s" data-only="tg" data-lead novalidate>
-        <div class="fields">
-          <p class="offer">Первым стримерам — до 3 роликов бесплатно</p>
-          <div class="row">
-            <label class="fld">
-              <span>Ссылка на запись стрима</span>
-              <input name="stream" type="url" inputmode="url" autocomplete="off" placeholder="youtube.com/… или twitch.tv/videos/…">
-            </label>
-            <button class="btn" type="submit">Получить ролики</button>
-          </div>
-          <p class="err" role="alert"></p>
-          <p class="hint">Откроется Telegram с готовым сообщением — останется нажать «Отправить».</p>
-        </div>
-        <div class="done" aria-live="polite">
-          <strong>Открываем Telegram</strong>
-          <p>Сообщение уже набрано — нажми «Отправить». Ответим там же.</p>
-          <div class="acts">
-            <a class="link-btn" data-open target="_blank" rel="noopener" href="#">Открыть ещё раз</a>
-            <button class="link-btn" data-copy type="button">Скопировать текст</button>
-          </div>
-        </div>
-      </form>
 
       <ul class="facts a" style="--d: 0.36s">
         <li>MP4 1080×1920</li>
         <li>Правки — текстом</li>
-        <li>Без тебя ничего не публикуем</li>
+        <li>Видео не уходит с компьютера</li>
       </ul>
     </div>
 
@@ -343,32 +291,18 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
   <section class="wrap">
     <p class="kicker">02 / Три шага</p>
     <h2>Как это <em>работает</em></h2>
-    <ol class="steps" data-only="app">
+    <ol class="steps">
       <li>
-        <h3>Добавляешь запись</h3>
-        <p>Запись своего CS2-стрима, с вебкой или без.</p>
+        <h3>Ставишь приложение</h3>
+        <p>Скачиваешь его и запускаешь на компьютере, где лежит запись стрима.</p>
       </li>
       <li>
-        <h3>Добавляешь демо матча</h3>
-        <p>По демо ИИ находит твои лучшие розыгрыши. Где взять файл: <span class="path">CS2 → «Смотреть» → «Ваши матчи» → «Скачать»</span></p>
+        <h3>Добавляешь запись и демо</h3>
+        <p>Запись стрима файлом, с вебкой или без. По демо ИИ находит твои лучшие розыгрыши: <span class="path">CS2 → «Смотреть» → «Ваши матчи» → «Скачать»</span></p>
       </li>
       <li>
         <h3>Забираешь ролики</h3>
         <p>Вертикальные MP4 1080×1920. Правки пишешь словами прямо в приложении.</p>
-      </li>
-    </ol>
-    <ol class="steps" data-only="tg">
-      <li>
-        <h3>Скидываешь ссылку</h3>
-        <p>Подойдёт запись стрима на YouTube или Twitch.</p>
-      </li>
-      <li>
-        <h3>Называешь ник и матчи</h3>
-        <p>Ник в игре и ссылки на матчи FACEIT. Для Premier и ММ — файлы демо: <span class="path">CS2 → «Смотреть» → «Ваши матчи» → «Скачать»</span></p>
-      </li>
-      <li>
-        <h3>Получаешь до трёх роликов</h3>
-        <p>Вертикальные MP4 1080×1920. Правки принимаем текстом в ответ на ролик.</p>
       </li>
     </ol>
   </section>
@@ -378,28 +312,16 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
     <h2>Коротко о <em>главном</em></h2>
     <div class="faq">
       <details open>
-        <summary>Сколько это стоит?</summary>
-        <p>Первым стримерам бесплатно: до трёх роликов с одного стрима.</p>
+        <summary>Что будет с моей записью?</summary>
+        <p>Она остаётся на твоём компьютере. Приложение режет видео и распознаёт речь прямо на нём и никуда запись не загружает. В облако уходит только текст для ИИ-правок: расшифровка речи и события матча.</p>
       </details>
-      <details data-only="app">
+      <details>
         <summary>А если демо нет?</summary>
         <p>Ролик можно собрать и без демо: момент на записи выбираешь сам. С демо ИИ находит и расставляет моменты за тебя.</p>
       </details>
-      <details data-only="tg">
-        <summary>А если демо нет?</summary>
-        <p>Сделаем и без него. Просто моменты найдём по звуку и реакции, а не по событиям матча.</p>
-      </details>
-      <details data-only="app">
+      <details>
         <summary>Что понадобится, кроме записи?</summary>
         <p>По желанию — демо матча, ник канала и два цвета для оформления.</p>
-      </details>
-      <details data-only="tg">
-        <summary>Что прислать, кроме ссылки?</summary>
-        <p>Ник в игре и матчи FACEIT или файлы демо. Если помнишь пару лучших моментов — напиши примерное время. Есть ник канала и свои цвета — оформим ролик в них.</p>
-      </details>
-      <details>
-        <summary>Что будет с моей записью?</summary>
-        <p>Запись проходит через сервисы распознавания речи и ИИ. Без тебя ничего не публикуем.</p>
       </details>
       <details>
         <summary>Какие игры поддерживаются?</summary>
@@ -409,46 +331,12 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
   </section>
 
   <section class="wrap" id="send" data-cta-block>
-    <div class="cta" data-only="app">
+    <div class="cta">
       <div>
         <h2>Собери шортсы из своего стрима</h2>
-        <p class="sub">Нужна только запись стрима. Демо матча — по желанию.</p>
+        <p class="sub">Приложение ставится на компьютер. Нужна запись стрима файлом, демо матча — по желанию.</p>
       </div>
-      <div class="go"><a class="btn big" data-app href="#top">Открыть приложение</a></div>
-    </div>
-
-    <div class="cta" data-only="tg">
-      <div>
-        <h2>Скинь стрим — пришлём ролики</h2>
-        <p class="sub">Достаточно ссылки на запись. Ник и матчи можно указать сразу или потом в переписке.</p>
-      </div>
-      <form data-lead novalidate>
-        <div class="fields">
-          <label class="fld">
-            <span>Ссылка на запись стрима</span>
-            <input name="stream" type="url" inputmode="url" autocomplete="off" placeholder="youtube.com/… или twitch.tv/videos/…">
-          </label>
-          <label class="fld">
-            <span>Ник в игре <small>— если знаешь сразу</small></span>
-            <input name="nick" type="text" autocomplete="off" placeholder="как в этих матчах">
-          </label>
-          <label class="fld">
-            <span>Матчи FACEIT или лучшие моменты <small>— по желанию</small></span>
-            <textarea name="extra" rows="2" placeholder="ссылки на матчи, примерное время моментов"></textarea>
-          </label>
-          <p class="err" role="alert"></p>
-          <button class="btn" type="submit">Отправить в Telegram</button>
-          <p class="hint">Откроется Telegram с готовым сообщением — останется нажать «Отправить».</p>
-        </div>
-        <div class="done" aria-live="polite">
-          <strong>Открываем Telegram</strong>
-          <p>Сообщение уже набрано — нажми «Отправить». Ответим там же.</p>
-          <div class="acts">
-            <a class="link-btn" data-open target="_blank" rel="noopener" href="#">Открыть ещё раз</a>
-            <button class="link-btn" data-copy type="button">Скопировать текст</button>
-          </div>
-        </div>
-      </form>
+      <div class="go"><a class="btn big" data-app href="#top">Скачать приложение</a><b data-app-note hidden></b></div>
     </div>
   </section>
 </main>
@@ -460,7 +348,7 @@ document.documentElement.dataset.cta = CONFIG.appUrl || CONFIG.telegram ? 'on' :
 </footer>
 
 <script>
-// Яндекс Метрика. Цели: app_open — переход в приложение, lead — заявка из формы, tg_click — переход в чат по ссылке.
+// Яндекс Метрика. Цель: download — нажатие на кнопку скачивания.
 if (CONFIG.metrikaId) {
   (function (m, e, t, r, i, k, a) {
     m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
@@ -474,85 +362,26 @@ function goal(name, then) {
   try { if (CONFIG.metrikaId && window.ym) ym(CONFIG.metrikaId, 'reachGoal', name, {}, then); } catch (e) { /* the counter is optional */ }
 }
 
-// Откуда пришёл человек: метки из ссылки объявления едут дальше — в адрес приложения или в текст заявки.
-const query = new URLSearchParams(location.search);
-const TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
-const source = ['utm_source', 'utm_campaign', 'utm_content', 'utm_term'].map((k) => query.get(k)).filter(Boolean).join(' / ') || (query.has('yclid') ? 'Яндекс Директ' : '');
-
-// ── Режим «приложение» ──────────────────────────────────────────────────
+// ── Кнопки скачивают приложение по ссылке из настроек ───────────────────
 if (CONFIG.appUrl) {
   let href = '';
-  try {
-    const u = new URL(/^https?:\/\//i.test(CONFIG.appUrl) ? CONFIG.appUrl : 'https://' + CONFIG.appUrl);
-    TAGS.forEach((k) => { if (query.has(k) && !u.searchParams.has(k)) u.searchParams.set(k, query.get(k)); });
-    href = u.href;
-  } catch (e) { console.error('CONFIG.appUrl is not an address:', CONFIG.appUrl); }
+  try { href = new URL(/^https?:\/\//i.test(CONFIG.appUrl) ? CONFIG.appUrl : 'https://' + CONFIG.appUrl).href; } catch (e) { console.error('CONFIG.appUrl is not an address:', CONFIG.appUrl); }
+  document.querySelectorAll('[data-app-note]').forEach((n) => { n.textContent = CONFIG.appNote; n.hidden = !CONFIG.appNote; });
   document.querySelectorAll('a[data-app]').forEach((a) => {
     if (href) a.href = href;
     if (CONFIG.appLabel) a.textContent = CONFIG.appLabel;
     a.addEventListener('click', (e) => {
       const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-      if (!href || !CONFIG.metrikaId || !plain) return goal('app_open');
-      // Уходим со страницы после того, как счётчик принял цель, но не дольше 400 мс.
+      if (!href || !CONFIG.metrikaId || !plain) return goal('download');
+      // Со счётчиком скачивание начинается после того, как он принял цель, но не позже чем через 400 мс.
       e.preventDefault();
       let left = false;
       const leave = () => { if (!left) { left = true; location.href = href; } };
-      goal('app_open', leave);
+      goal('download', leave);
       setTimeout(leave, 400);
     });
   });
 }
-
-// ── Режим «заявка»: собираем сообщение и открываем чат в Telegram. На сервер ничего не уходит ──
-const NICK = CONFIG.telegram.trim().replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, '');
-const tail = '(заявка с сайта' + (source ? ', ' + source : '') + ')';
-const chat = (text) => 'https://t.me/' + NICK + '?text=' + encodeURIComponent(text);
-
-function message(d) {
-  const lines = ['Привет! Хочу шортсы из своего CS2-стрима.', 'Стрим: ' + d.stream];
-  if (d.nick) lines.push('Ник в игре: ' + d.nick);
-  if (d.extra) lines.push('Матчи и моменты: ' + d.extra);
-  lines.push('', tail);
-  return lines.join('\n');
-}
-
-document.querySelectorAll('form[data-lead]').forEach((form) => {
-  const err = form.querySelector('.err');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = new FormData(form);
-    const d = { stream: String(f.get('stream') || '').trim(), nick: String(f.get('nick') || '').trim(), extra: String(f.get('extra') || '').trim() };
-    if (!/^(https?:\/\/)?[^\s/]+\.[^\s/]{2,}\S*$/i.test(d.stream)) {
-      err.textContent = 'Вставь ссылку на запись стрима — с YouTube или Twitch.';
-      form.elements.stream.focus();
-      return;
-    }
-    if (!NICK) {
-      err.textContent = 'Заявки пока не принимаются: на странице не указан контакт.';
-      return;
-    }
-    err.textContent = '';
-    const text = message(d);
-    const url = chat(text);
-    goal('lead');
-    window.open(url, '_blank', 'noopener');
-    form.querySelector('[data-open]').href = url;
-    form.querySelector('[data-copy]').onclick = async (ev) => {
-      const button = ev.currentTarget;
-      try { await navigator.clipboard.writeText(text); button.textContent = 'Скопировано'; } catch (x) { window.prompt('Скопируй текст заявки:', text); }
-    };
-    form.classList.add('is-done');
-  });
-});
-
-// Прямая ссылка в чат. Без контакта она ведёт к форме.
-document.querySelectorAll('a[data-tg]').forEach((a) => {
-  if (!NICK) return;
-  a.href = chat('Привет! Хочу шортсы из своего CS2-стрима.\n\n' + tail);
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.addEventListener('click', () => goal('tg_click'));
-});
 
 // Схема ролика в телефоне: три фрага подряд, субтитры подсвечивают слово, как в готовом ролике.
 (() => {
